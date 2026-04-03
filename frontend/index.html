@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dhaka Traffic Survival</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app">
+
+    <!-- ═══ GAME CANVAS (always behind screens) ═══ -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- ═══ MENU SCREEN ═══ -->
+    <div id="menuScreen" class="screen">
+      <div class="screen-content">
+        <div class="logo">
+          <div class="logo-icon">🚦</div>
+          <h1>Dhaka Traffic<br><span class="highlight">Survival</span></h1>
+          <p class="tagline">Survive the chaos of Dhaka roads!</p>
+        </div>
+        <div class="menu-buttons">
+          <button class="btn btn-primary" onclick="showScreen('selectScreen')">🎮 Start Game</button>
+          <button class="btn btn-secondary" onclick="openLeaderboard()">🏆 Leaderboard</button>
+        </div>
+        <div class="menu-hints">
+          <p>⬅ ➡ Arrow keys or A / D to change lanes</p>
+          <p>Avoid all vehicles · Survive as long as possible!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ VEHICLE SELECT SCREEN ═══ -->
+    <div id="selectScreen" class="screen" style="display:none">
+      <div class="screen-content">
+        <h2 class="screen-title">🛺 Choose Your Ride</h2>
+        <div class="vehicle-grid" id="vehicleGrid">
+          <!-- Populated by game.js init() -->
+        </div>
+        <button class="btn btn-outline" onclick="showScreen('menuScreen')">← Back</button>
+      </div>
+    </div>
+
+    <!-- ═══ GAME OVER SCREEN ═══ -->
+    <div id="gameOverScreen" class="screen transparent-screen" style="display:none">
+      <div class="screen-content gameover-content">
+        <h2 class="gameover-title">💥 Game Over!</h2>
+        <div class="score-card">
+          <span class="score-label">YOUR SCORE</span>
+          <span class="score-big" id="finalScoreVal">0</span>
+        </div>
+        <div class="submit-form">
+          <input
+            type="text"
+            id="playerNameInput"
+            class="name-input"
+            placeholder="Enter your name…"
+            maxlength="20"
+            onkeydown="if(event.key==='Enter') handleSubmitScore()"
+          />
+          <button id="submitScoreBtn" class="btn btn-primary" onclick="handleSubmitScore()">
+            📤 Submit Score
+          </button>
+          <p id="submitMsg" class="submit-msg"></p>
+        </div>
+        <div class="gameover-buttons">
+          <button class="btn btn-secondary" onclick="showScreen('selectScreen')">🔄 Play Again</button>
+          <button class="btn btn-outline" onclick="openLeaderboard()">🏆 Leaderboard</button>
+          <button class="btn btn-outline" onclick="showScreen('menuScreen')">🏠 Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ LEADERBOARD SCREEN ═══ -->
+    <div id="leaderboardScreen" class="screen" style="display:none">
+      <div class="screen-content">
+        <h2 class="screen-title">🏆 Top Survivors</h2>
+        <div id="lbList" class="lb-list">
+          <p class="lb-loading">Loading…</p>
+        </div>
+        <div class="lb-buttons">
+          <button class="btn btn-secondary" onclick="showScreen('selectScreen')">🎮 Play</button>
+          <button class="btn btn-outline"   onclick="showScreen('menuScreen')">🏠 Menu</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- #app -->
+
+  <script src="game.js"></script>
+</body>
+</html>

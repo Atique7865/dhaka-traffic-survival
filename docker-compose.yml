@@ -1,0 +1,82 @@
+version: "3.9"
+
+# ══════════════════════════════════════════════════════════
+# Dhaka Traffic Survival – Docker Compose
+#
+# Services:
+#   nginx    – Reverse proxy  (port 80, public-facing)
+#   frontend – Static HTML/JS game (nginx)
+#   backend  – Flask REST API
+#   mongodb  – MongoDB data store
+#
+# Start everything with:   docker compose up --build
+# Stop everything with:    docker compose down
+# ══════════════════════════════════════════════════════════
+
+services:
+
+  # ── NGINX Reverse Proxy ────────────────────────────────
+  nginx:
+    build:
+      context: ./nginx
+    container_name: dhaka_nginx
+    ports:
+      - "80:80"          # Only this port is publicly exposed
+    depends_on:
+      - frontend
+      - backend
+    restart: unless-stopped
+    networks:
+      - dhaka_net
+
+  # ── Frontend (static files served by nginx) ───────────
+  frontend:
+    build:
+      context: ./frontend
+    container_name: dhaka_frontend
+    restart: unless-stopped
+    networks:
+      - dhaka_net
+    # Not exposed externally – accessed only via the nginx proxy
+
+  # ── Backend (Flask API + gunicorn) ────────────────────
+  backend:
+    build:
+      context: ./backend
+    container_name: dhaka_backend
+    environment:
+      - MONGO_URI=mongodb://mongodb:27017/
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - dhaka_net
+    # Not exposed externally – accessed only via the nginx proxy
+
+  # ── MongoDB ────────────────────────────────────────────
+  mongodb:
+    image: mongo:7.0
+    container_name: dhaka_mongodb
+    volumes:
+      - mongo_data:/data/db      # Persist scores across restarts
+    restart: unless-stopped
+    networks:
+      - dhaka_net
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    # Not exposed externally (no ports: mapping)
+
+# ── Volumes ────────────────────────────────────────────────
+volumes:
+  mongo_data:
+    driver: local
+
+# ── Network ────────────────────────────────────────────────
+networks:
+  dhaka_net:
+    driver: bridge
